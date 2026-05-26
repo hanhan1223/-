@@ -41,14 +41,14 @@ public class GroupController {
     }
 
     @Operation(summary = "更新小组")
-    @PutMapping("/{id}")
+    @PostMapping("/{id}/update")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<GroupResponse> update(@PathVariable Long id, @Valid @RequestBody GroupCreateRequest request) {
         return ApiResponse.success(groupService.update(id, request));
     }
 
     @Operation(summary = "删除小组")
-    @DeleteMapping("/{id}")
+    @PostMapping("/{id}/delete")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         groupService.delete(id);
@@ -70,7 +70,7 @@ public class GroupController {
     }
 
     @Operation(summary = "移除小组成员")
-    @DeleteMapping("/{id}/members/{userId}")
+    @PostMapping("/{id}/members/{userId}/remove")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<Void> removeMember(@PathVariable Long id, @PathVariable Long userId) {
         groupService.removeMember(id, userId);

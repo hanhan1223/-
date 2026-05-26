@@ -16,7 +16,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -73,16 +76,24 @@ public class ReminderServiceImpl implements ReminderService {
                     taskMapper.updateById(task);
                 });
 
-        taskRecordMapper.selectList(
-                        new LambdaQueryWrapper<TaskRecord>()
-                                .in(TaskRecord::getStatus, TaskStatus.PENDING, TaskStatus.IN_PROGRESS))
-                .forEach(record -> {
-                    Task task = taskMapper.selectById(record.getTaskId());
-                    if (task != null && task.getStatus() == TaskStatus.OVERDUE) {
+        // 批量查询逾期任务ID，避免 N+1 查询
+        Set<Long> overdueTaskIds = taskMapper.selectList(
+                        new LambdaQueryWrapper<Task>()
+                                .lt(Task::getDeadline, now)
+                                .eq(Task::getStatus, TaskStatus.OVERDUE)
+                                .eq(Task::getDeleted, 0))
+                .stream().map(Task::getId).collect(Collectors.toSet());
+
+        if (!overdueTaskIds.isEmpty()) {
+            taskRecordMapper.selectList(
+                            new LambdaQueryWrapper<TaskRecord>()
+                                    .in(TaskRecord::getTaskId, overdueTaskIds)
+                                    .in(TaskRecord::getStatus, TaskStatus.PENDING, TaskStatus.IN_PROGRESS))
+                    .forEach(record -> {
                         record.setStatus(TaskStatus.OVERDUE);
                         taskRecordMapper.updateById(record);
-                    }
-                });
+                    });
+        }
 
         log.info("逾期标记完成");
     }

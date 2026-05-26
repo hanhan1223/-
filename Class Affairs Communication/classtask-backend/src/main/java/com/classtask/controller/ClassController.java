@@ -41,14 +41,14 @@ public class ClassController {
     }
 
     @Operation(summary = "更新班级")
-    @PutMapping("/{id}")
+    @PostMapping("/{id}/update")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<ClassResponse> update(@PathVariable Long id, @Valid @RequestBody ClassCreateRequest request) {
         return ApiResponse.success(classService.update(id, request));
     }
 
     @Operation(summary = "删除班级")
-    @DeleteMapping("/{id}")
+    @PostMapping("/{id}/delete")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         classService.delete(id);
@@ -70,7 +70,7 @@ public class ClassController {
     }
 
     @Operation(summary = "移除班级成员")
-    @DeleteMapping("/{id}/members/{userId}")
+    @PostMapping("/{id}/members/{userId}/remove")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> removeMember(@PathVariable Long id, @PathVariable Long userId) {
         classService.removeMember(id, userId);

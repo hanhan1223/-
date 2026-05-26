@@ -46,6 +46,7 @@
             SUM(CASE WHEN tr.status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
             SUM(CASE WHEN tr.status = 'OVERDUE' THEN 1 ELSE 0 END) AS overdue
         FROM task_record tr
+        JOIN task t ON tr.task_id = t.id AND t.deleted = 0
         WHERE tr.user_id = #{userId}
     </select>
 

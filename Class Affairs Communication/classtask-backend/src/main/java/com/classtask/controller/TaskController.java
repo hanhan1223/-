@@ -41,7 +41,7 @@ public class TaskController {
             @RequestParam(required = false) String keyword,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.success(taskService.list(classId, category, status, priority, keyword, page, size));
+        return ApiResponse.success((PageResponse<TaskResponse>) taskService.list(classId, category, status, priority, keyword, page, size));
     }
 
     @Operation(summary = "任务详情")
@@ -51,14 +51,14 @@ public class TaskController {
     }
 
     @Operation(summary = "更新任务")
-    @PutMapping("/{id}")
+    @PostMapping("/{id}/update")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<TaskResponse> update(@PathVariable Long id, @Valid @RequestBody TaskUpdateRequest request) {
         return ApiResponse.success(taskService.update(id, request));
     }
 
     @Operation(summary = "删除任务")
-    @DeleteMapping("/{id}")
+    @PostMapping("/{id}/delete")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         taskService.delete(id);
@@ -66,7 +66,7 @@ public class TaskController {
     }
 
     @Operation(summary = "更新任务状态")
-    @PutMapping("/{id}/status")
+    @PostMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<Void> updateStatus(@PathVariable Long id, @RequestParam TaskStatus status) {
         taskService.updateStatus(id, status);

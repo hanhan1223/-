@@ -51,7 +51,7 @@ public class AssignmentController {
     }
 
     @Operation(summary = "取消指派")
-    @DeleteMapping("/{assignmentId}")
+    @PostMapping("/{assignmentId}/cancel")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<Void> delete(@PathVariable Long taskId, @PathVariable Long assignmentId) {
         assignmentService.delete(assignmentId);

@@ -14,6 +14,7 @@ import com.classtask.service.ClassService;
 import com.classtask.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -24,6 +25,7 @@ public class ClassServiceImpl implements ClassService {
     private final UserMapper userMapper;
 
     @Override
+    @Transactional
     public ClassResponse create(ClassCreateRequest request) {
         ClassInfo classInfo = new ClassInfo();
         classInfo.setName(request.getName());
@@ -52,6 +54,7 @@ public class ClassServiceImpl implements ClassService {
     }
 
     @Override
+    @Transactional
     public ClassResponse update(Long id, ClassCreateRequest request) {
         ClassInfo classInfo = classMapper.selectById(id);
         if (classInfo == null) {
@@ -66,7 +69,18 @@ public class ClassServiceImpl implements ClassService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
+        ClassInfo classInfo = classMapper.selectById(id);
+        if (classInfo == null) {
+            throw new BusinessException(ErrorCode.CLASS_NOT_FOUND);
+        }
+        // 检查班级下是否还有成员
+        Long memberCount = userMapper.selectCount(
+                new LambdaQueryWrapper<User>().eq(User::getClassId, id));
+        if (memberCount > 0) {
+            throw new BusinessException(400, "班级下还有" + memberCount + "名成员，请先移除成员");
+        }
         classMapper.deleteById(id);
     }
 
@@ -80,10 +94,11 @@ public class ClassServiceImpl implements ClassService {
     @Override
     public void addMember(Long classId, Long userId) {
         User user = userMapper.selectById(userId);
-        if (user != null) {
-            user.setClassId(classId);
-            userMapper.updateById(user);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
         }
+        user.setClassId(classId);
+        userMapper.updateById(user);
     }
 
     @Override

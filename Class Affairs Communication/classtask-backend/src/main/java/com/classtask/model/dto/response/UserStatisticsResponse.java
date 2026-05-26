@@ -20,6 +20,7 @@ public class UserStatisticsResponse {
 
         @SuppressWarnings("unchecked")
         public static Overview fromMap(Map<String, Object> map) {
+            if (map == null) return new Overview();
             Overview ov = new Overview();
             ov.setTotal(ClassStatisticsResponse.toLong(map.get("total")));
             ov.setPending(ClassStatisticsResponse.toLong(map.get("pending")));

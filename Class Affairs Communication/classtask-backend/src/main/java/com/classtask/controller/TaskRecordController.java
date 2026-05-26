@@ -26,7 +26,7 @@ public class TaskRecordController {
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.success(taskRecordService.getMyRecords(status, page, size));
+        return ApiResponse.success((PageResponse<TaskRecordResponse>) taskRecordService.getMyRecords(status, page, size));
     }
 
     @Operation(summary = "某任务所有记录")
@@ -37,23 +37,23 @@ public class TaskRecordController {
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.success(taskRecordService.getByTaskId(taskId, status, page, size));
+        return ApiResponse.success((PageResponse<TaskRecordResponse>) taskRecordService.getByTaskId(taskId, status, page, size));
     }
 
     @Operation(summary = "更新自己的状态")
-    @PutMapping("/{id}/status")
+    @PostMapping("/{id}/status")
     public ApiResponse<TaskRecordResponse> updateStatus(@PathVariable Long id, @RequestParam TaskStatus status) {
         return ApiResponse.success(taskRecordService.updateStatus(id, status));
     }
 
     @Operation(summary = "添加备注")
-    @PutMapping("/{id}/remark")
+    @PostMapping("/{id}/remark")
     public ApiResponse<TaskRecordResponse> updateRemark(@PathVariable Long id, @RequestParam String remark) {
         return ApiResponse.success(taskRecordService.updateRemark(id, remark));
     }
 
     @Operation(summary = "审核提交")
-    @PutMapping("/{id}/review")
+    @PostMapping("/{id}/review")
     @PreAuthorize("hasAnyRole('ADMIN', 'PUBLISHER')")
     public ApiResponse<TaskRecordResponse> review(@PathVariable Long id) {
         return ApiResponse.success(taskRecordService.review(id, SecurityUtil.getCurrentUserId()));

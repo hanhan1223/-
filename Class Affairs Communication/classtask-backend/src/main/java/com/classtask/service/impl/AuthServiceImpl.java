@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
 
@@ -30,6 +31,7 @@ public class AuthServiceImpl implements AuthService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
+    @Transactional
     public LoginResponse register(RegisterRequest request) {
         Long count = userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getUsername, request.getUsername()));
@@ -55,7 +57,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userMapper.selectOne(
                 new LambdaQueryWrapper<User>().eq(User::getUsername, request.getUsername()));
         if (user == null) {
-            throw new BusinessException(ErrorCode.NOT_FOUND);
+            throw new BusinessException(ErrorCode.PASSWORD_ERROR);
         }
         if (user.getStatus() == 0) {
             throw new BusinessException(ErrorCode.USER_DISABLED);
@@ -83,6 +85,12 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(ErrorCode.TOKEN_EXPIRED);
         }
 
+        // 校验 token 类型必须是 refresh
+        String tokenType = jwtService.parseToken(refreshToken).get("type", String.class);
+        if (!"refresh".equals(tokenType)) {
+            throw new BusinessException(ErrorCode.TOKEN_INVALID);
+        }
+
         Long userId = jwtService.getUserIdFromToken(refreshToken);
         String cachedRefresh = (String) redisTemplate.opsForValue().get("auth:refresh:" + userId);
         if (cachedRefresh == null || !cachedRefresh.equals(refreshToken)) {
@@ -94,10 +102,15 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(ErrorCode.USER_DISABLED);
         }
 
+        // 先删除旧 token，防止重放攻击
+        redisTemplate.delete("auth:token:" + userId);
+        redisTemplate.delete("auth:refresh:" + userId);
+
         return buildLoginResponse(user);
     }
 
     @Override
+    @Transactional
     public void changePassword(ChangePasswordRequest request) {
         User user = SecurityUtil.getCurrentUser();
         User dbUser = userMapper.selectById(user.getId());
@@ -108,6 +121,10 @@ public class AuthServiceImpl implements AuthService {
 
         dbUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userMapper.updateById(dbUser);
+
+        // 修改密码后清除所有 token，强制重新登录
+        redisTemplate.delete("auth:token:" + user.getId());
+        redisTemplate.delete("auth:refresh:" + user.getId());
     }
 
     private LoginResponse buildLoginResponse(User user) {

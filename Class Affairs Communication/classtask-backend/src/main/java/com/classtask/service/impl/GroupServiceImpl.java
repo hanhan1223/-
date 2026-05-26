@@ -28,6 +28,7 @@ public class GroupServiceImpl implements GroupService {
     private final UserMapper userMapper;
 
     @Override
+    @Transactional
     public GroupResponse create(GroupCreateRequest request) {
         GroupInfo group = new GroupInfo();
         group.setName(request.getName());
@@ -57,6 +58,7 @@ public class GroupServiceImpl implements GroupService {
     }
 
     @Override
+    @Transactional
     public GroupResponse update(Long id, GroupCreateRequest request) {
         GroupInfo group = groupMapper.selectById(id);
         if (group == null) {
@@ -70,7 +72,12 @@ public class GroupServiceImpl implements GroupService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
+        GroupInfo group = groupMapper.selectById(id);
+        if (group == null) {
+            throw new BusinessException(ErrorCode.GROUP_NOT_FOUND);
+        }
         groupMapper.deleteById(id);
         groupMemberMapper.delete(
                 new LambdaQueryWrapper<GroupMember>().eq(GroupMember::getGroupId, id));

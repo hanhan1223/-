@@ -97,6 +97,9 @@ public class AssignmentServiceImpl implements AssignmentService {
         Long assignedBy = SecurityUtil.getCurrentUserId();
         Task task = taskMapper.selectById(taskId);
         if (task == null) throw new BusinessException(ErrorCode.TASK_NOT_FOUND);
+        if (task.getAssignMode() != AssignMode.WHOLE_CLASS) {
+            throw new BusinessException(400, "该任务不是全班指派模式");
+        }
 
         Long count = assignmentMapper.selectCount(
                 new LambdaQueryWrapper<Assignment>()
@@ -129,7 +132,12 @@ public class AssignmentServiceImpl implements AssignmentService {
     }
 
     @Override
+    @Transactional
     public void delete(Long assignmentId) {
+        Assignment assignment = assignmentMapper.selectById(assignmentId);
+        if (assignment == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
         assignmentMapper.deleteById(assignmentId);
     }
 

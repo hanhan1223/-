@@ -2,6 +2,7 @@ package com.classtask.service;
 
 import com.classtask.model.dto.response.FileAttachmentResponse;
 import org.springframework.web.multipart.MultipartFile;
+import java.io.InputStream;
 import java.nio.file.Path;
 
 public interface FileStorageService {
@@ -10,6 +11,11 @@ public interface FileStorageService {
 
     FileAttachmentResponse getById(Long id);
 
+    String getPresignedDownloadUrl(Long id);
+
+    InputStream getFileInputStream(Long id);
+
+    @Deprecated
     Path getFilePath(Long id);
 
     void delete(Long id);

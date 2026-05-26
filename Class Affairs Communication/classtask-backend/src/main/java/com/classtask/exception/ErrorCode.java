@@ -30,7 +30,9 @@ public enum ErrorCode {
     FILE_TOO_LARGE(2005, "文件超过10MB限制"),
     FILE_UPLOAD_FAILED(2006, "文件上传失败"),
     TASK_ALREADY_COMPLETED(2007, "任务已完成，不可修改"),
-    RECORD_NOT_FOUND(2008, "执行记录不存在");
+    RECORD_NOT_FOUND(2008, "执行记录不存在"),
+    FILE_DOWNLOAD_FAILED(2009, "文件下载失败"),
+    FILE_TYPE_NOT_ALLOWED(2010, "不支持的文件类型");
 
     private final int code;
     private final String message;

@@ -12,6 +12,9 @@ public class PageUtil {
     private PageUtil() {}
 
     public static <T> Page<T> of(int page, int size) {
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
+        if (size > 100) size = 100;
         return new Page<>(page, size);
     }
 

@@ -12,7 +12,8 @@ public class SecurityUtil {
 
     public static User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
             throw new BusinessException(ErrorCode.UNAUTHORIZED);
         }
         Object principal = authentication.getPrincipal();

@@ -6,6 +6,7 @@ import com.classtask.exception.BusinessException;
 import com.classtask.exception.ErrorCode;
 import com.classtask.mapper.UserMapper;
 import com.classtask.model.dto.request.UserCreateRequest;
+import com.classtask.model.dto.response.PageResponse;
 import com.classtask.model.dto.response.UserResponse;
 import com.classtask.model.entity.User;
 import com.classtask.model.enums.Role;
@@ -14,6 +15,7 @@ import com.classtask.util.PageUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +25,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
+    @Transactional
     public UserResponse create(UserCreateRequest request) {
         Long count = userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getUsername, request.getUsername()));
@@ -54,7 +57,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public IPage<UserResponse> list(String keyword, Long classId, Role role, int page, int size) {
+    public PageResponse<UserResponse> list(String keyword, Long classId, Role role, int page, int size) {
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
         if (keyword != null && !keyword.isBlank()) {
             wrapper.and(w -> w.like(User::getUsername, keyword)
@@ -65,10 +68,12 @@ public class UserServiceImpl implements UserService {
         if (role != null) wrapper.eq(User::getRole, role);
         wrapper.orderByDesc(User::getCreatedAt);
         IPage<User> pageResult = userMapper.selectPage(PageUtil.of(page, size), wrapper);
-        return pageResult.convert(UserResponse::fromEntity);
+        return PageResponse.from(pageResult, pageResult.getRecords().stream()
+                .map(UserResponse::fromEntity).toList());
     }
 
     @Override
+    @Transactional
     public UserResponse updateRole(Long id, Role role) {
         User user = userMapper.selectById(id);
         if (user == null) {
@@ -80,6 +85,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void disable(Long id) {
         User user = userMapper.selectById(id);
         if (user == null) {
@@ -90,6 +96,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void enable(Long id) {
         User user = userMapper.selectById(id);
         if (user == null) {

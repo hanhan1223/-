@@ -27,14 +27,14 @@ public class NotificationController {
     }
 
     @Operation(summary = "标记已读")
-    @PutMapping("/{id}/read")
+    @PostMapping("/{id}/read")
     public ApiResponse<Void> markAsRead(@PathVariable Long id) {
         notificationService.markAsRead(id);
         return ApiResponse.success();
     }
 
     @Operation(summary = "全部已读")
-    @PutMapping("/read-all")
+    @PostMapping("/read-all")
     public ApiResponse<Void> markAllAsRead() {
         notificationService.markAllAsRead();
         return ApiResponse.success();

@@ -18,6 +18,7 @@ public class RegisterRequest {
     @NotBlank(message = "真实姓名不能为空")
     private String realName;
 
+    @Size(max = 30, message = "学号长度不能超过30")
     private String studentNo;
 
     private Long classId;

@@ -39,6 +39,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // 拒绝 refresh token 作为 access token 使用
+        String tokenType = jwtService.parseToken(token).get("type", String.class);
+        if ("refresh".equals(tokenType)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String username = jwtService.getUsernameFromToken(token);
 
         // 检查 Redis 中 token 是否存在（支持服务端注销）
@@ -51,6 +58,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+            // 检查用户是否被禁用
+            if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
             UsernamePasswordAuthenticationToken authToken =
                     new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

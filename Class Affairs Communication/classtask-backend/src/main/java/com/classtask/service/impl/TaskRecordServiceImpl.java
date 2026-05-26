@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.classtask.exception.BusinessException;
 import com.classtask.exception.ErrorCode;
 import com.classtask.mapper.TaskRecordMapper;
+import com.classtask.model.dto.response.PageResponse;
 import com.classtask.model.dto.response.TaskRecordResponse;
 import com.classtask.model.entity.TaskRecord;
 import com.classtask.model.enums.TaskStatus;
@@ -14,6 +15,7 @@ import com.classtask.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 
 @Service
@@ -24,26 +26,29 @@ public class TaskRecordServiceImpl implements TaskRecordService {
     private final RedisTemplate<String, Object> redisTemplate;
 
     @Override
-    public IPage<TaskRecordResponse> getMyRecords(TaskStatus status, int page, int size) {
+    public PageResponse<TaskRecordResponse> getMyRecords(TaskStatus status, int page, int size) {
         Long userId = SecurityUtil.getCurrentUserId();
         LambdaQueryWrapper<TaskRecord> wrapper = new LambdaQueryWrapper<TaskRecord>()
                 .eq(TaskRecord::getUserId, userId);
         if (status != null) wrapper.eq(TaskRecord::getStatus, status);
         wrapper.orderByDesc(TaskRecord::getCreatedAt);
         IPage<TaskRecord> pageResult = taskRecordMapper.selectPage(PageUtil.of(page, size), wrapper);
-        return pageResult.convert(TaskRecordResponse::fromEntity);
+        return PageResponse.from(pageResult, pageResult.getRecords().stream()
+                .map(TaskRecordResponse::fromEntity).toList());
     }
 
     @Override
-    public IPage<TaskRecordResponse> getByTaskId(Long taskId, TaskStatus status, int page, int size) {
+    public PageResponse<TaskRecordResponse> getByTaskId(Long taskId, TaskStatus status, int page, int size) {
         LambdaQueryWrapper<TaskRecord> wrapper = new LambdaQueryWrapper<TaskRecord>()
                 .eq(TaskRecord::getTaskId, taskId);
         if (status != null) wrapper.eq(TaskRecord::getStatus, status);
         IPage<TaskRecord> pageResult = taskRecordMapper.selectPage(PageUtil.of(page, size), wrapper);
-        return pageResult.convert(TaskRecordResponse::fromEntity);
+        return PageResponse.from(pageResult, pageResult.getRecords().stream()
+                .map(TaskRecordResponse::fromEntity).toList());
     }
 
     @Override
+    @Transactional
     public TaskRecordResponse updateStatus(Long id, TaskStatus status) {
         TaskRecord record = getAndCheckOwner(id);
         if (record.getStatus() == TaskStatus.COMPLETED) {
@@ -62,6 +67,7 @@ public class TaskRecordServiceImpl implements TaskRecordService {
     }
 
     @Override
+    @Transactional
     public TaskRecordResponse updateRemark(Long id, String remark) {
         TaskRecord record = getAndCheckOwner(id);
         record.setRemark(remark);
@@ -70,6 +76,7 @@ public class TaskRecordServiceImpl implements TaskRecordService {
     }
 
     @Override
+    @Transactional
     public TaskRecordResponse review(Long id, Long reviewedBy) {
         TaskRecord record = taskRecordMapper.selectById(id);
         if (record == null) throw new BusinessException(ErrorCode.RECORD_NOT_FOUND);

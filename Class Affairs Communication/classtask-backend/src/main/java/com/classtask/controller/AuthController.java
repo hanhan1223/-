@@ -55,7 +55,7 @@ public class AuthController {
     }
 
     @Operation(summary = "修改密码")
-    @PutMapping("/password")
+    @PostMapping("/change-password")
     public ApiResponse<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         authService.changePassword(request);
         return ApiResponse.success();

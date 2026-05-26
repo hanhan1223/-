@@ -34,7 +34,7 @@ public class AdminController {
             @RequestParam(required = false) Role role,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.success(userService.list(keyword, classId, role, page, size));
+        return ApiResponse.success((PageResponse<UserResponse>) userService.list(keyword, classId, role, page, size));
     }
 
     @Operation(summary = "用户详情")
@@ -44,20 +44,20 @@ public class AdminController {
     }
 
     @Operation(summary = "变更角色")
-    @PutMapping("/users/{id}/role")
+    @PostMapping("/users/{id}/role")
     public ApiResponse<UserResponse> changeRole(@PathVariable Long id, @RequestParam Role role) {
         return ApiResponse.success(userService.updateRole(id, role));
     }
 
     @Operation(summary = "禁用用户")
-    @PutMapping("/users/{id}/disable")
+    @PostMapping("/users/{id}/disable")
     public ApiResponse<Void> disable(@PathVariable Long id) {
         userService.disable(id);
         return ApiResponse.success();
     }
 
     @Operation(summary = "启用用户")
-    @PutMapping("/users/{id}/enable")
+    @PostMapping("/users/{id}/enable")
     public ApiResponse<Void> enable(@PathVariable Long id) {
         userService.enable(id);
         return ApiResponse.success();
