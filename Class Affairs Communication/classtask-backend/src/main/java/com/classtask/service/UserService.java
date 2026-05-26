@@ -1,0 +1,21 @@
+package com.classtask.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.classtask.model.dto.request.UserCreateRequest;
+import com.classtask.model.dto.response.UserResponse;
+import com.classtask.model.enums.Role;
+
+public interface UserService {
+
+    UserResponse create(UserCreateRequest request);
+
+    UserResponse getById(Long id);
+
+    IPage<UserResponse> list(String keyword, Long classId, Role role, int page, int size);
+
+    UserResponse updateRole(Long id, Role role);
+
+    void disable(Long id);
+
+    void enable(Long id);
+}

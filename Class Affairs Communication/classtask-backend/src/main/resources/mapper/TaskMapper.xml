@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classtask.mapper.TaskMapper">
+
+    <!-- 班级统计: 总数、各状态数量、完成率 -->
+    <select id="selectClassStatistics" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END) AS pending,
+            SUM(CASE WHEN status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS in_progress,
+            SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN status = 'OVERDUE' THEN 1 ELSE 0 END) AS overdue,
+            ROUND(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS completion_rate
+        FROM task
+        WHERE class_id = #{classId} AND deleted = 0
+    </select>
+
+    <!-- 按分类统计 -->
+    <select id="selectCategoryStatistics" resultType="java.util.Map">
+        SELECT
+            category,
+            COUNT(*) AS total,
+            SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN status = 'OVERDUE' THEN 1 ELSE 0 END) AS overdue
+        FROM task
+        WHERE class_id = #{classId} AND deleted = 0
+        GROUP BY category
+    </select>
+
+    <!-- 逾期统计 -->
+    <select id="selectOverdueStatistics" resultType="java.util.Map">
+        SELECT
+            category,
+            COUNT(*) AS overdue_count
+        FROM task
+        WHERE class_id = #{classId} AND status = 'OVERDUE' AND deleted = 0
+        GROUP BY category
+    </select>
+
+    <!-- 个人统计 -->
+    <select id="selectUserStatistics" resultType="java.util.Map">
+        SELECT
+            COUNT(*) AS total,
+            SUM(CASE WHEN tr.status = 'PENDING' THEN 1 ELSE 0 END) AS pending,
+            SUM(CASE WHEN tr.status = 'IN_PROGRESS' THEN 1 ELSE 0 END) AS in_progress,
+            SUM(CASE WHEN tr.status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed,
+            SUM(CASE WHEN tr.status = 'OVERDUE' THEN 1 ELSE 0 END) AS overdue
+        FROM task_record tr
+        WHERE tr.user_id = #{userId}
+    </select>
+
+    <!-- 个人按分类统计 -->
+    <select id="selectUserCategoryStatistics" resultType="java.util.Map">
+        SELECT
+            t.category,
+            COUNT(*) AS total,
+            SUM(CASE WHEN tr.status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed
+        FROM task_record tr
+        JOIN task t ON tr.task_id = t.id AND t.deleted = 0
+        WHERE tr.user_id = #{userId}
+        GROUP BY t.category
+    </select>
+
+</mapper>

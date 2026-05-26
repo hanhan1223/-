@@ -1,0 +1,101 @@
+package com.classtask.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.classtask.exception.BusinessException;
+import com.classtask.exception.ErrorCode;
+import com.classtask.mapper.UserMapper;
+import com.classtask.model.dto.request.UserCreateRequest;
+import com.classtask.model.dto.response.UserResponse;
+import com.classtask.model.entity.User;
+import com.classtask.model.enums.Role;
+import com.classtask.service.UserService;
+import com.classtask.util.PageUtil;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public UserResponse create(UserCreateRequest request) {
+        Long count = userMapper.selectCount(
+                new LambdaQueryWrapper<User>().eq(User::getUsername, request.getUsername()));
+        if (count > 0) {
+            throw new BusinessException(ErrorCode.USERNAME_EXISTS);
+        }
+
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRealName(request.getRealName());
+        user.setStudentNo(request.getStudentNo());
+        user.setRole(request.getRole() != null ? request.getRole() : Role.EXECUTOR);
+        user.setClassId(request.getClassId());
+        user.setPhone(request.getPhone());
+        user.setEmail(request.getEmail());
+        user.setStatus(1);
+        userMapper.insert(user);
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    public UserResponse getById(Long id) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    public IPage<UserResponse> list(String keyword, Long classId, Role role, int page, int size) {
+        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
+        if (keyword != null && !keyword.isBlank()) {
+            wrapper.and(w -> w.like(User::getUsername, keyword)
+                    .or().like(User::getRealName, keyword)
+                    .or().like(User::getStudentNo, keyword));
+        }
+        if (classId != null) wrapper.eq(User::getClassId, classId);
+        if (role != null) wrapper.eq(User::getRole, role);
+        wrapper.orderByDesc(User::getCreatedAt);
+        IPage<User> pageResult = userMapper.selectPage(PageUtil.of(page, size), wrapper);
+        return pageResult.convert(UserResponse::fromEntity);
+    }
+
+    @Override
+    public UserResponse updateRole(Long id, Role role) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        user.setRole(role);
+        userMapper.updateById(user);
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    public void disable(Long id) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        user.setStatus(0);
+        userMapper.updateById(user);
+    }
+
+    @Override
+    public void enable(Long id) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+        user.setStatus(1);
+        userMapper.updateById(user);
+    }
+}

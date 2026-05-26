@@ -1,0 +1,46 @@
+package com.classtask.controller;
+
+import com.classtask.model.dto.response.ApiResponse;
+import com.classtask.model.dto.response.CategoryStatisticsResponse;
+import com.classtask.model.dto.response.ClassStatisticsResponse;
+import com.classtask.model.dto.response.OverdueStatisticsResponse;
+import com.classtask.model.dto.response.UserStatisticsResponse;
+import com.classtask.service.StatisticsService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@Tag(name = "统计")
+@RestController
+@RequestMapping("/api/statistics")
+@RequiredArgsConstructor
+public class StatisticsController {
+
+    private final StatisticsService statisticsService;
+
+    @Operation(summary = "班级统计")
+    @GetMapping("/class/{classId}")
+    public ApiResponse<ClassStatisticsResponse> classStatistics(@PathVariable Long classId) {
+        return ApiResponse.success(statisticsService.getClassStatistics(classId));
+    }
+
+    @Operation(summary = "按分类统计")
+    @GetMapping("/class/{classId}/category")
+    public ApiResponse<List<CategoryStatisticsResponse>> categoryStatistics(@PathVariable Long classId) {
+        return ApiResponse.success(statisticsService.getCategoryStatistics(classId));
+    }
+
+    @Operation(summary = "逾期统计")
+    @GetMapping("/class/{classId}/overdue")
+    public ApiResponse<List<OverdueStatisticsResponse>> overdueStatistics(@PathVariable Long classId) {
+        return ApiResponse.success(statisticsService.getOverdueStatistics(classId));
+    }
+
+    @Operation(summary = "个人统计")
+    @GetMapping("/my")
+    public ApiResponse<UserStatisticsResponse> myStatistics() {
+        return ApiResponse.success(statisticsService.getMyStatistics());
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classtask.mapper.FileAttachmentMapper">
+
+    <!-- 查询某任务的所有附件 -->
+    <select id="selectByTaskId" resultType="com.classtask.model.entity.FileAttachment">
+        SELECT * FROM file_attachment WHERE task_id = #{taskId} ORDER BY created_at DESC
+    </select>
+
+    <!-- 查询某执行记录的所有附件 -->
+    <select id="selectByRecordId" resultType="com.classtask.model.entity.FileAttachment">
+        SELECT * FROM file_attachment WHERE record_id = #{recordId} ORDER BY created_at DESC
+    </select>
+
+</mapper>

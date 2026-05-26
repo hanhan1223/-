@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classtask.mapper.AssignmentMapper">
+
+    <!-- 查询用户被指派的所有任务ID -->
+    <select id="selectTaskIdsByAssigneeId" resultType="java.lang.Long">
+        SELECT DISTINCT task_id FROM assignment
+        WHERE assignee_id = #{userId} OR group_id IN (
+            SELECT group_id FROM group_member WHERE user_id = #{userId}
+        )
+    </select>
+
+    <!-- 查询某任务的指派人列表（含姓名） -->
+    <select id="selectAssigneesByTaskId" resultType="java.util.Map">
+        SELECT
+            a.id AS assignment_id,
+            a.assign_mode,
+            a.assigned_at,
+            u.id AS user_id,
+            u.real_name,
+            u.student_no
+        FROM assignment a
+        LEFT JOIN user u ON a.assignee_id = u.id AND u.deleted = 0
+        WHERE a.task_id = #{taskId}
+        ORDER BY a.assigned_at
+    </select>
+
+</mapper>

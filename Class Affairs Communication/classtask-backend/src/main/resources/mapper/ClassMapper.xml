@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classtask.mapper.ClassMapper">
+
+    <!-- 查询班级及成员数量 -->
+    <select id="selectWithMemberCount" resultType="java.util.Map">
+        SELECT
+            c.id, c.name, c.grade, c.department, c.status,
+            (SELECT COUNT(*) FROM user u WHERE u.class_id = c.id AND u.deleted = 0) AS member_count
+        FROM class_info c
+        WHERE c.deleted = 0
+        ORDER BY c.created_at DESC
+    </select>
+
+</mapper>
