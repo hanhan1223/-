@@ -1,0 +1,49 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(mvn *)",
+      "Bash(java *)",
+      "Bash(git *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mysql *)",
+      "Bash(redis-cli *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.java ]]; then echo '[Hook] Java 文件已编辑: '\"$CLAUDE_FILE_PATH\"; fi"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *application*.yml ]] || [[ \"$CLAUDE_FILE_PATH\" == *application*.yaml ]]; then echo '[Hook] 注意: 正在编辑 Spring 配置文件，请确认不会覆盖敏感信息'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.env* ]]; then echo '[Hook] 禁止: 不允许编辑 .env 文件'; exit 1; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
