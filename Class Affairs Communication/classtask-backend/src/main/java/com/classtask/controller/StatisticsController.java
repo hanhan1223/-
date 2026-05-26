@@ -14,9 +14,11 @@ import com.classtask.util.SecurityUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+@Slf4j
 @Tag(name = "统计")
 @RestController
 @RequestMapping("/api/statistics")
@@ -28,6 +30,7 @@ public class StatisticsController {
     @Operation(summary = "班级统计")
     @GetMapping("/class/{classId}")
     public ApiResponse<ClassStatisticsResponse> classStatistics(@PathVariable Long classId) {
+        log.info("查询班级统计: classId={}, userId={}", classId, SecurityUtil.getCurrentUserId());
         checkClassAccess(classId);
         return ApiResponse.success(statisticsService.getClassStatistics(classId));
     }
@@ -35,6 +38,7 @@ public class StatisticsController {
     @Operation(summary = "按分类统计")
     @GetMapping("/class/{classId}/category")
     public ApiResponse<List<CategoryStatisticsResponse>> categoryStatistics(@PathVariable Long classId) {
+        log.info("查询班级分类统计: classId={}, userId={}", classId, SecurityUtil.getCurrentUserId());
         checkClassAccess(classId);
         return ApiResponse.success(statisticsService.getCategoryStatistics(classId));
     }
@@ -42,6 +46,7 @@ public class StatisticsController {
     @Operation(summary = "逾期统计")
     @GetMapping("/class/{classId}/overdue")
     public ApiResponse<List<OverdueStatisticsResponse>> overdueStatistics(@PathVariable Long classId) {
+        log.info("查询班级逾期统计: classId={}, userId={}", classId, SecurityUtil.getCurrentUserId());
         checkClassAccess(classId);
         return ApiResponse.success(statisticsService.getOverdueStatistics(classId));
     }
@@ -49,6 +54,7 @@ public class StatisticsController {
     @Operation(summary = "个人统计")
     @GetMapping("/my")
     public ApiResponse<UserStatisticsResponse> myStatistics() {
+        log.info("查询个人统计: userId={}", SecurityUtil.getCurrentUserId());
         return ApiResponse.success(statisticsService.getMyStatistics());
     }
 
