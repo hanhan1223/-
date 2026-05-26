@@ -30,7 +30,7 @@ public class TaskRecordController {
             @RequestParam(defaultValue = "10") int size) {
         log.info("查询我的任务记录: userId={}, status={}, page={}, size={}", SecurityUtil.getCurrentUserId(), status, page, size);
         return ApiResponse.success((PageResponse<TaskRecordResponse>) taskRecordService.getMyRecords(status, page, size));
-    }
+}
 
     @Operation(summary = "某任务所有记录")
     @GetMapping("/task/{taskId}")

@@ -9,6 +9,7 @@ import com.classtask.mapper.UserMapper;
 import com.classtask.model.dto.response.AssignmentResponse;
 import com.classtask.model.entity.*;
 import com.classtask.model.enums.AssignMode;
+import com.classtask.model.enums.Role;
 import com.classtask.model.enums.TaskStatus;
 import com.classtask.service.impl.AssignmentServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,7 @@ class AssignmentServiceTest {
         Task task = new Task();
         task.setId(1L);
         task.setClassId(1L);
+        task.setAssignMode(AssignMode.WHOLE_CLASS);
 
         User student1 = new User();
         student1.setId(10L);
@@ -71,6 +73,7 @@ class AssignmentServiceTest {
     void assignToClass_alreadyAssigned() {
         Task task = new Task();
         task.setId(1L);
+        task.setAssignMode(AssignMode.WHOLE_CLASS);
 
         try (MockedStatic<SecurityUtil> mocked = mockStatic(SecurityUtil.class)) {
             mocked.when(SecurityUtil::getCurrentUserId).thenReturn(1L);

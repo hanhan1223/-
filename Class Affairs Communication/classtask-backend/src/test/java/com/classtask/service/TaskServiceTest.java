@@ -3,8 +3,11 @@ package com.classtask.service;
 import com.classtask.exception.BusinessException;
 import com.classtask.mapper.TaskMapper;
 import com.classtask.model.dto.request.TaskCreateRequest;
+import com.classtask.model.dto.request.TaskUpdateRequest;
 import com.classtask.model.dto.response.TaskResponse;
 import com.classtask.model.entity.Task;
+import com.classtask.model.entity.User;
+import com.classtask.model.enums.Role;
 import com.classtask.model.enums.TaskCategory;
 import com.classtask.model.enums.TaskPriority;
 import com.classtask.model.enums.TaskStatus;
@@ -41,8 +44,12 @@ class TaskServiceTest {
         request.setClassId(1L);
         request.setDeadline(LocalDateTime.now().plusDays(3));
 
+        User currentUser = new User();
+        currentUser.setId(1L);
+        currentUser.setRole(Role.ADMIN);
+
         try (MockedStatic<SecurityUtil> mocked = mockStatic(SecurityUtil.class)) {
-            mocked.when(SecurityUtil::getCurrentUserId).thenReturn(1L);
+            mocked.when(SecurityUtil::getCurrentUser).thenReturn(currentUser);
             when(taskMapper.insert(any(Task.class))).thenAnswer(invocation -> {
                 Task t = invocation.getArgument(0);
                 t.setId(1L);
@@ -65,14 +72,17 @@ class TaskServiceTest {
     }
 
     @Test
-    void updateStatus_completedTask() {
+    void update_completedTask() {
         Task task = new Task();
         task.setId(1L);
         task.setStatus(TaskStatus.COMPLETED);
 
+        TaskUpdateRequest request = new TaskUpdateRequest();
+        request.setTitle("新标题");
+
         when(taskMapper.selectById(1L)).thenReturn(task);
 
         assertThrows(BusinessException.class,
-                () -> taskService.updateStatus(1L, TaskStatus.IN_PROGRESS));
+                () -> taskService.update(1L, request));
     }
 }
