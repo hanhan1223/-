@@ -39,6 +39,14 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException(ErrorCode.USERNAME_EXISTS);
         }
 
+        if (request.getStudentNo() != null && !request.getStudentNo().isBlank()) {
+            Long snCount = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>().eq(User::getStudentNo, request.getStudentNo()));
+            if (snCount > 0) {
+                throw new BusinessException(ErrorCode.STUDENT_NO_EXISTS);
+            }
+        }
+
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));

@@ -34,6 +34,14 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.USERNAME_EXISTS);
         }
 
+        if (request.getStudentNo() != null && !request.getStudentNo().isBlank()) {
+            Long snCount = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>().eq(User::getStudentNo, request.getStudentNo()));
+            if (snCount > 0) {
+                throw new BusinessException(ErrorCode.STUDENT_NO_EXISTS);
+            }
+        }
+
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -93,13 +101,23 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.NOT_FOUND);
         }
 
-        if (request.getUsername() != null) {
+        if (request.getUsername() != null && !request.getUsername().equals(user.getUsername())) {
+            Long nameCount = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>().eq(User::getUsername, request.getUsername()));
+            if (nameCount > 0) {
+                throw new BusinessException(ErrorCode.USERNAME_EXISTS);
+            }
             user.setUsername(request.getUsername());
         }
         if (request.getRealName() != null) {
             user.setRealName(request.getRealName());
         }
-        if (request.getStudentNo() != null) {
+        if (request.getStudentNo() != null && !request.getStudentNo().equals(user.getStudentNo())) {
+            Long snCount = userMapper.selectCount(
+                    new LambdaQueryWrapper<User>().eq(User::getStudentNo, request.getStudentNo()));
+            if (snCount > 0) {
+                throw new BusinessException(ErrorCode.STUDENT_NO_EXISTS);
+            }
             user.setStudentNo(request.getStudentNo());
         }
         if (request.getPhone() != null) {

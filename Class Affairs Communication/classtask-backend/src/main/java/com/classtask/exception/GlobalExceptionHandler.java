@@ -3,6 +3,7 @@ package com.classtask.exception;
 import com.classtask.model.dto.response.ApiResponse;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -55,6 +56,17 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleNoResourceFound(NoResourceFoundException e) {
         log.warn("资源不存在: {}", e.getResourcePath());
         return ApiResponse.error(404, "资源不存在");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleDataIntegrityViolation(DataIntegrityViolationException e) {
+        String msg = e.getMessage();
+        if (msg != null && msg.contains("uk_student_no")) {
+            return ApiResponse.error(ErrorCode.STUDENT_NO_EXISTS);
+        }
+        log.warn("数据完整性违反: {}", msg);
+        return ApiResponse.error(400, "数据重复或格式不正确");
     }
 
     @ExceptionHandler(Exception.class)

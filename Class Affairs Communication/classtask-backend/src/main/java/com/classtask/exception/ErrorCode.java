@@ -21,6 +21,7 @@ public enum ErrorCode {
     USER_DISABLED(1003, "用户已被禁用"),
     TOKEN_EXPIRED(1004, "Token已过期"),
     TOKEN_INVALID(1005, "Token无效"),
+    STUDENT_NO_EXISTS(1006, "学号已存在"),
 
     // 业务 2xxx
     CLASS_NOT_FOUND(2001, "班级不存在"),
