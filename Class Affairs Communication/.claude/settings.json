@@ -12,7 +12,14 @@
       "Bash(mkdir *)",
       "Bash(cp *)",
       "Bash(mysql *)",
-      "Bash(redis-cli *)"
+      "Bash(redis-cli *)",
+      "Bash(npm *)",
+      "Bash(npx *)",
+      "Bash(pnpm *)",
+      "Bash(node *)",
+      "Bash(vue-tsc *)",
+      "Bash(eslint *)",
+      "Bash(prettier *)"
     ],
     "deny": [
       "Bash(rm -rf *)"
@@ -25,7 +32,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.java ]]; then echo '[Hook] Java 文件已编辑: '\"$CLAUDE_FILE_PATH\"; fi"
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.java ]]; then echo '[Hook] Java 文件已编辑，正在编译检查...'; cd \"$(git rev-parse --show-toplevel)/classtask-backend\" && mvn compile -q 2>&1 | tail -10; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *Mapper.xml ]]; then matches=$(grep -n '\\${' \"$CLAUDE_FILE_PATH\" 2>/dev/null); if [ -n \"$matches\" ]; then echo '[Hook] 警告: 发现 ${} 用法，可能存在 SQL 注入风险:'; echo \"$matches\"; fi; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.vue ]]; then matches=$(grep -n 'v-html' \"$CLAUDE_FILE_PATH\" 2>/dev/null); if [ -n \"$matches\" ]; then echo '[Hook] 警告: 发现 v-html 用法，存在 XSS 风险:'; echo \"$matches\"; fi; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.vue ]] || [[ \"$CLAUDE_FILE_PATH\" == *.ts ]]; then frontend_dir=\"$(dirname \"$CLAUDE_FILE_PATH\")\"; while [ \"$frontend_dir\" != \"/\" ] && [ ! -f \"$frontend_dir/tsconfig.json\" ]; do frontend_dir=\"$(dirname \"$frontend_dir\")\"; done; if [ -f \"$frontend_dir/tsconfig.json\" ]; then echo '[Hook] 前端文件已编辑，正在类型检查...'; cd \"$frontend_dir\" && npx vue-tsc --noEmit 2>&1 | tail -10; fi; fi"
           }
         ]
       }
@@ -41,6 +60,14 @@
           {
             "type": "command",
             "command": "if [[ \"$CLAUDE_FILE_PATH\" == *.env* ]]; then echo '[Hook] 禁止: 不允许编辑 .env 文件'; exit 1; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *node_modules* ]]; then echo '[Hook] 禁止: 不允许编辑 node_modules 内的文件'; exit 1; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE_PATH\" == *package.json ]] || [[ \"$CLAUDE_FILE_PATH\" == *package-lock.json ]] || [[ \"$CLAUDE_FILE_PATH\" == *pnpm-lock.yaml ]]; then echo '[Hook] 注意: 正在编辑依赖文件，请确认不会破坏依赖关系'; fi"
           }
         ]
       }
