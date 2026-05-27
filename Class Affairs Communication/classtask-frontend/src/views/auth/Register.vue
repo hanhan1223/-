@@ -3,11 +3,9 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { UserOutlined, LockOutlined, IdcardOutlined } from '@ant-design/icons-vue'
-import { register, login } from '@/api/auth'
-import { useUserStore } from '@/stores/user'
+import { register } from '@/api/auth'
 
 const router = useRouter()
-const userStore = useUserStore()
 const loading = ref(false)
 
 const form = reactive({
@@ -29,29 +27,16 @@ const handleRegister = async () => {
   }
   loading.value = true
   try {
-    const res = await register({
+    await register({
       username: form.username,
       password: form.password,
       realName: form.realName,
       studentNo: form.studentNo || undefined
     })
-    if (res && res.token) {
-      userStore.setToken(res.token)
-      if (res.userId) {
-        userStore.setUserInfo({
-          userId: res.userId,
-          username: res.username,
-          realName: res.realName,
-          role: res.role,
-          classId: res.classId
-        })
-      }
-      message.success('注册成功')
-      router.push('/')
-    } else {
-      message.success('注册成功，请登录')
-      router.push('/login')
-    }
+    message.success('注册成功，请登录')
+    router.push('/login')
+  } catch {
+    // handled by interceptor
   } finally {
     loading.value = false
   }
