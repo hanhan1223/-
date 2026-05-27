@@ -1,6 +1,7 @@
 package com.classtask.controller;
 
 import com.classtask.model.dto.request.UserCreateRequest;
+import com.classtask.model.dto.request.UserUpdateRequest;
 import com.classtask.model.dto.response.ApiResponse;
 import com.classtask.model.dto.response.PageResponse;
 import com.classtask.model.dto.response.UserResponse;
@@ -10,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -46,6 +48,14 @@ public class AdminController {
     public ApiResponse<UserResponse> getUser(@PathVariable Long id) {
         log.info("查询用户详情: userId={}", id);
         return ApiResponse.success(userService.getById(id));
+    }
+
+    @Operation(summary = "更新用户")
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/users/{id}/update")
+    public ApiResponse<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
+        log.info("更新用户: userId={}", id);
+        return ApiResponse.success(userService.updateUser(id, request));
     }
 
     @Operation(summary = "变更角色")

@@ -6,6 +6,7 @@ import com.classtask.exception.BusinessException;
 import com.classtask.exception.ErrorCode;
 import com.classtask.mapper.UserMapper;
 import com.classtask.model.dto.request.UserCreateRequest;
+import com.classtask.model.dto.request.UserUpdateRequest;
 import com.classtask.model.dto.response.PageResponse;
 import com.classtask.model.dto.response.UserResponse;
 import com.classtask.model.entity.User;
@@ -80,6 +81,37 @@ public class UserServiceImpl implements UserService {
             throw new BusinessException(ErrorCode.NOT_FOUND);
         }
         user.setRole(role);
+        userMapper.updateById(user);
+        return UserResponse.fromEntity(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateUser(Long id, UserUpdateRequest request) {
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND);
+        }
+
+        if (request.getUsername() != null) {
+            user.setUsername(request.getUsername());
+        }
+        if (request.getRealName() != null) {
+            user.setRealName(request.getRealName());
+        }
+        if (request.getStudentNo() != null) {
+            user.setStudentNo(request.getStudentNo());
+        }
+        if (request.getPhone() != null) {
+            user.setPhone(request.getPhone());
+        }
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
+        if (request.getClassId() != null) {
+            user.setClassId(request.getClassId());
+        }
+
         userMapper.updateById(user);
         return UserResponse.fromEntity(user);
     }
